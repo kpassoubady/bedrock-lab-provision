@@ -109,14 +109,28 @@ aws configure --profile bedrock-course-student
 
 When prompted, use the key/secret for the student provisioning account/role, with the same region (`us-east-1`) and output format (`json`).
 
-Export the profile that matches the step you're running:
+Export the profile that matches the step you're running (always clear any `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` left behind from `source env/team-XX.env`, since exported keys override `AWS_PROFILE`):
 
 ```bash
-# Run the instructor steps first
+# bash/zsh — Run the instructor steps first
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-instructor
 
 # Then switch for the student steps
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-student
+```
+
+If you are using `fish` shell:
+
+```fish
+# fish — Run the instructor steps first
+set -e AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+set -gx AWS_PROFILE bedrock-course-instructor
+
+# Then switch for the student steps
+set -e AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+set -gx AWS_PROFILE bedrock-course-student
 ```
 
 Alternatively, use environment variables directly:
@@ -153,6 +167,8 @@ Review the output to confirm the naming and resource counts match your expectati
 ### 2. Provision the instructor demo
 
 ```bash
+# bash/zsh (in fish: set -e AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; set -gx AWS_PROFILE bedrock-course-instructor)
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-instructor
 python3 provision-instructor.py --region us-east-1
 ```
@@ -169,6 +185,7 @@ Rerunning the command reuses the S3 bucket, Gateway, Memory, and IAM role record
 Run the automated validator with the same `bedrock-course-instructor` profile used for provisioning:
 
 ```bash
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-instructor
 python3 validate-instructor.py --manifest env/instructor-manifest.json --region us-east-1
 ```
@@ -187,6 +204,8 @@ After deploying the real demo agent, separately verify Runtime invocation, Memor
 ### 4. Provision student sandboxes
 
 ```bash
+# bash/zsh (in fish: set -e AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; set -gx AWS_PROFILE bedrock-course-student)
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-student
 python3 provision-students.py --teams 2 --prefix LabAgent --region us-east-1
 ```
@@ -201,6 +220,7 @@ This creates one isolated sandbox per team and writes:
 **For late additions**, use `--start-team` to avoid collisions. For example, to provision one sandbox per student for an initial group of 20 students:
 
 ```bash
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-student
 python3 provision-students.py --teams 20 --prefix LabAgent --region us-east-1
 ```
@@ -218,6 +238,7 @@ python3 provision-students.py --teams 6 --start-team 21 --prefix LabAgent --regi
 Run the automated validator with the same `bedrock-course-student` profile used for provisioning:
 
 ```bash
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-student
 python3 validate-students.py --manifest env/student-manifest.json --region us-east-1
 ```
@@ -294,6 +315,11 @@ Each team receives one `.env` file from the `env/` directory. **Do not email cre
 After the course, tear down all resources with `teardown.py`. It reads the manifest files produced during provisioning and deletes every resource in the correct dependency order (users before roles, bucket contents before buckets, etc.).
 
 ```bash
+# Clear any sourced student/team keys first
+# bash/zsh (in fish: set -e AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; set -gx AWS_PROFILE bedrock-course-instructor)
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+export AWS_PROFILE=bedrock-course-instructor
+
 # Dry run first — see what would be deleted
 python3 teardown.py --all --region us-east-1 --dry-run
 
