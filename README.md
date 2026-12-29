@@ -220,6 +220,7 @@ This creates one isolated sandbox per team and writes:
 **For late additions**, use `--start-team` to avoid collisions. For example, to provision one sandbox per student for an initial group of 20 students:
 
 ```bash
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 export AWS_PROFILE=bedrock-course-student
 python3 provision-students.py --teams 20 --prefix LabAgent --region us-east-1
 ```
