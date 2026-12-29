@@ -1546,6 +1546,10 @@ class StudentProvisioner:
     # ------------------------------------------------------------------
     def write_outputs(self) -> None:
         """Write per-team .env files, credential CSVs, and teardown manifest."""
+        if self.dry_run:
+            print("\n  [DRY RUN] Would write per-team .env files, credential CSVs, and student-manifest.json")
+            return
+
         out_dir = Path(OUTPUT_DIR)
         out_dir.mkdir(exist_ok=True)
 
